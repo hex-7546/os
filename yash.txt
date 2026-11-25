@@ -1,0 +1,449 @@
+LINUX COMMAND - FORK
+#include <stdio.h>
+#include <unistd.h>
+
+int main()
+{
+    int pid = fork();
+
+    if (pid == 0)
+    {
+        printf("Child Process\n");
+    }
+    else if (pid > 0)
+    {
+        printf("Parent Process\n");
+    }
+    else
+    {
+        printf("Fork Failed\n");
+    }
+
+    return 0;
+}
+
+LINUX COMMAND PID
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main()
+{
+    printf("Process ID: %d\n", getpid());
+    printf("Parent Process ID: %d\n", getppid());
+
+    return 0;
+}
+
+SAME PROG SAME CODE
+#include <stdio.h>
+#include <unistd.h>
+
+int main()
+{
+    fork();
+
+    printf("Hello from process! PID = %d\n", getpid());
+
+    return 0;
+}
+
+SAME PROG DIFF CODE
+#include <stdio.h>
+#include <unistd.h>
+
+int main()
+{
+    int pid;
+
+    pid = fork();
+
+    if (pid == 0)
+    {
+        printf("I am Child Process\n");
+        printf("Child PID: %d\n", getpid());
+    }
+    else if (pid > 0)
+    {
+        printf("I am Parent Process\n");
+        printf("Parent PID: %d\n", getpid());
+    }
+    else
+    {
+        printf("Fork Failed\n");
+    }
+
+    return 0;
+}
+
+
+BEFORE TERMIN
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int pid;
+
+    pid = fork();
+
+    if (pid == 0)
+    {
+        printf("Child Process Started\n");
+
+        sleep(3);
+
+        printf("Child Process Finished\n");
+    }
+    else if (pid > 0)
+    {
+        wait(NULL);
+
+        printf("Parent Process Finished\n");
+    }
+    else
+    {
+        printf("Fork Failed\n");
+    }
+
+    return 0;
+}
+
+KERNEL INFO
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/utsname.h>
+
+int main()
+{
+    struct utsname info;
+
+    uname(&info);
+
+    printf("Linux Kernel Information\n");
+    printf("Kernel Name: %s\n", info.sysname);
+    printf("Kernel Version: %s\n", info.release);
+    printf("CPU Type: %s\n", info.machine);
+
+    printf("\nCPU Information:\n");
+    system("lscpu | grep -E 'Architecture|CPU\\(s\\):|Vendor ID|Model name|Core\\(s\\) per socket|Thread\\(s\\) per core'");
+
+    return 0;
+}
+
+MEMORY
+#include <stdio.h>
+#include <stdlib.h>
+
+int main()
+{
+    printf("Memory Information:\n\n");
+    system("free -h");
+
+    return 0;
+}
+
+COPY FILES
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main()
+{
+    int src, dest;
+    char buffer[1024];
+    int n;
+
+    src = open("source.txt", O_RDONLY);
+    dest = open("destination.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+    if (src < 0 || dest < 0)
+    {
+        perror("File error");
+        return 1;
+    }
+
+    while ((n = read(src, buffer, sizeof(buffer))) > 0)
+        write(dest, buffer, n);
+
+    close(src);
+    close(dest);
+
+    printf("File copied successfully.\n");
+
+    return 0;
+}
+
+
+FCFS
+#include <stdio.h>
+
+int main()
+{
+    int n, bt[20], wt[20], tat[20];
+    float avg_wt = 0, avg_tat = 0;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++)
+    {
+        printf("Enter burst time of P%d: ", i + 1);
+        scanf("%d", &bt[i]);
+    }
+
+    wt[0] = 0;
+
+    for (int i = 1; i < n; i++)
+        wt[i] = wt[i - 1] + bt[i - 1];
+
+    for (int i = 0; i < n; i++)
+    {
+        tat[i] = wt[i] + bt[i];
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+    }
+
+    printf("\nProcess\tBT\tWT\tTAT\n");
+
+    for (int i = 0; i < n; i++)
+        printf("P%d\t%d\t%d\t%d\n", i + 1, bt[i], wt[i], tat[i]);
+
+    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
+
+    return 0;
+}
+
+SJF
+#include <stdio.h>
+
+int main()
+{
+    int n, bt[20], wt[20], tat[20], p[20], temp;
+    float avg_wt = 0, avg_tat = 0;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++)
+    {
+        p[i] = i + 1;
+        printf("Enter burst time of P%d: ", p[i]);
+        scanf("%d", &bt[i]);
+    }
+
+    // Sort processes by burst time
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = i + 1; j < n; j++)
+        {
+            if (bt[i] > bt[j])
+            {
+                temp = bt[i];
+                bt[i] = bt[j];
+                bt[j] = temp;
+
+                temp = p[i];
+                p[i] = p[j];
+                p[j] = temp;
+            }
+        }
+    }
+
+    wt[0] = 0;
+
+    for (int i = 1; i < n; i++)
+        wt[i] = wt[i - 1] + bt[i - 1];
+
+    for (int i = 0; i < n; i++)
+    {
+        tat[i] = wt[i] + bt[i];
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+    }
+
+    printf("\nProcess\tBT\tWT\tTAT\n");
+
+    for (int i = 0; i < n; i++)
+        printf("P%d\t%d\t%d\t%d\n", p[i], bt[i], wt[i], tat[i]);
+
+    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
+
+    return 0;
+}
+
+PREMPTIVE PRIORTY
+#include <stdio.h>
+
+int main()
+{
+    int n, bt[20], p[20], pr[20], wt[20], tat[20], temp;
+    float avg_wt = 0, avg_tat = 0;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++)
+    {
+        p[i] = i + 1;
+        printf("Enter burst time and priority of P%d: ", p[i]);
+        scanf("%d%d", &bt[i], &pr[i]);
+    }
+
+    // Sort according to priority (lower number = higher priority)
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = i + 1; j < n; j++)
+        {
+            if (pr[i] > pr[j])
+            {
+                temp = pr[i]; pr[i] = pr[j]; pr[j] = temp;
+                temp = bt[i]; bt[i] = bt[j]; bt[j] = temp;
+                temp = p[i];  p[i] = p[j];  p[j] = temp;
+            }
+        }
+    }
+
+    wt[0] = 0;
+
+    for (int i = 1; i < n; i++)
+        wt[i] = wt[i - 1] + bt[i - 1];
+
+    for (int i = 0; i < n; i++)
+    {
+        tat[i] = wt[i] + bt[i];
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+    }
+
+    printf("\nProcess\tBT\tPriority\tWT\tTAT\n");
+
+    for (int i = 0; i < n; i++)
+        printf("P%d\t%d\t%d\t\t%d\t%d\n",
+               p[i], bt[i], pr[i], wt[i], tat[i]);
+
+    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
+
+    return 0;
+}
+
+PTHREADS
+#include <stdio.h>
+#include <pthread.h>
+
+int n, sum = 0, a[100];
+
+void *calculate_sum(void *arg)
+{
+    for (int i = 0; i < n; i++)
+        sum += a[i];
+
+    pthread_exit(NULL);
+}
+
+int main()
+{
+    pthread_t thread;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter %d numbers:\n", n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    pthread_create(&thread, NULL, calculate_sum, NULL);
+    pthread_join(thread, NULL);
+
+    printf("Sum = %d\n", sum);
+
+    return 0;
+}
+
+BEST FIT, FIRST FIT
+#include <stdio.h>
+
+int main()
+{
+    int nb, np, block[20], process[20];
+    int b1[20], b2[20], b3[20];
+    int alloc[20];
+
+    printf("Enter number of memory blocks: ");
+    scanf("%d", &nb);
+
+    printf("Enter block sizes:\n");
+    for (int i = 0; i < nb; i++)
+        scanf("%d", &block[i]);
+
+    printf("Enter number of processes: ");
+    scanf("%d", &np);
+
+    printf("Enter process sizes:\n");
+    for (int i = 0; i < np; i++)
+        scanf("%d", &process[i]);
+
+    for (int i = 0; i < nb; i++)
+        b1[i] = b2[i] = b3[i] = block[i];
+
+    // First Fit
+    for (int i = 0; i < np; i++)
+    {
+        alloc[i] = -1;
+        for (int j = 0; j < nb; j++)
+        {
+            if (b1[j] >= process[i])
+            {
+                alloc[i] = j;
+                b1[j] -= process[i];
+                break;
+            }
+        }
+        printf("First Fit P%d: Block %d\n", i + 1,
+               alloc[i] == -1 ? 0 : alloc[i] + 1);
+    }
+
+    // Best Fit
+    printf("\nBest Fit:\n");
+    for (int i = 0; i < np; i++)
+    {
+        int best = -1;
+        for (int j = 0; j < nb; j++)
+            if (b2[j] >= process[i] &&
+                (best == -1 || b2[j] < b2[best]))
+                best = j;
+
+        if (best != -1)
+        {
+            b2[best] -= process[i];
+            printf("P%d: Block %d\n", i + 1, best + 1);
+        }
+        else
+            printf("P%d: Not Allocated\n", i + 1);
+    }
+
+    // Worst Fit
+    printf("\nWorst Fit:\n");
+    for (int i = 0; i < np; i++)
+    {
+        int worst = -1;
+        for (int j = 0; j < nb; j++)
+            if (b3[j] >= process[i] &&
+                (worst == -1 || b3[j] > b3[worst]))
+                worst = j;
+
+        if (worst != -1)
+        {
+            b3[worst] -= process[i];
+            printf("P%d: Block %d\n", i + 1, worst + 1);
+        }
+        else
+            printf("P%d: Not Allocated\n", i + 1);
+    }
+
+    return 0;
+}

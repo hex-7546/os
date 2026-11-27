@@ -1,449 +1,253 @@
-LINUX COMMAND - FORK
-#include <stdio.h>
-#include <unistd.h>
-
-int main()
-{
-    int pid = fork();
-
-    if (pid == 0)
-    {
-        printf("Child Process\n");
-    }
-    else if (pid > 0)
-    {
-        printf("Parent Process\n");
-    }
-    else
-    {
-        printf("Fork Failed\n");
-    }
-
-    return 0;
-}
-
-LINUX COMMAND PID
-
-#include <stdio.h>
-#include <unistd.h>
-
-int main()
-{
-    printf("Process ID: %d\n", getpid());
-    printf("Parent Process ID: %d\n", getppid());
-
-    return 0;
-}
-
-SAME PROG SAME CODE
-#include <stdio.h>
-#include <unistd.h>
-
-int main()
-{
-    fork();
-
-    printf("Hello from process! PID = %d\n", getpid());
-
-    return 0;
-}
-
-SAME PROG DIFF CODE
-#include <stdio.h>
-#include <unistd.h>
-
-int main()
-{
-    int pid;
-
-    pid = fork();
-
-    if (pid == 0)
-    {
-        printf("I am Child Process\n");
-        printf("Child PID: %d\n", getpid());
-    }
-    else if (pid > 0)
-    {
-        printf("I am Parent Process\n");
-        printf("Parent PID: %d\n", getpid());
-    }
-    else
-    {
-        printf("Fork Failed\n");
-    }
-
-    return 0;
-}
-
-
-BEFORE TERMIN
-#include <stdio.h>
-#include <unistd.h>
-#include <sys/wait.h>
-
-int main()
-{
-    int pid;
-
-    pid = fork();
-
-    if (pid == 0)
-    {
-        printf("Child Process Started\n");
-
-        sleep(3);
-
-        printf("Child Process Finished\n");
-    }
-    else if (pid > 0)
-    {
-        wait(NULL);
+#FAMILY TREE
+male(ramesh). 
+female(amrita). 
+male(suresh). 
+female(saumya). 
+
+father(daanish, raaju). 
+father(daanish, ramya). 
+father(rahul, aditya). 
+father(rahul, daisy).
+
+mother(sangeeta, raaju). 
+mother(sangeeta, ramya). 
+mother(nandini, aditya). 
+mother(nandini, daisy). 
+
+fatherkimother(amrita, daanish).
+mother 
+fatherkafather(ramesh, daanish).   
+father 
+
+mummykimummy(saumya, sangeeta).   
+mother 
+mummykepapa(suresh, sangeeta).     
+father 
+
+
+sister(X, Y) :- 
+	female(X), 
+	father(A, X), 
+	father(A, Y), 
+	mother(B, X), 
+	mother(B, Y). 
+
+brother(C, D) :- 
+	male(C), 
+	father(A, C), 
+	father(A, D), 
+	mother(B, C), 
+	mother(B, D). 
+
+grandfather(F, G) :- 
+	male(F), 
+	fatherkafather(F, A), 
+	father(A, G).
+
+grandmother(M, H) :- 
+	female(M), 
+	fatherkimother(M, A), 
+	father(A, H). 
+
+parent(L, P) :- 
+	father(L, P); 
+	mother(L, P); 
+	fatherkimother(L, P); 
+	fatherkafather(L, P).
+
+grandparent(Q, R) :- 
+	parent(Q, S); 
+	parent(S, R). 	
+
+ancestor(X, Y) :- 
+	parent(X, Y). % 
+       
+ancestor(X, Y) :- 
+	parent(X, Z1), 
+	parent(Z1, Y). 
+	
+ancestor(X, Y) :- 
+	parent(X, Z1), 
+	parent(Z1, Z2), 
+	parent(Z2, Y). 
+	
+ancestor(X, Y) :- 
+	parent(X, Z1), 
+	parent(Z1, Z2), 
+	parent(Z2, Z3), 
+	parent(Z3, Y).
+
+?- father(X, bob).
+X = tom.
+?- mother(X, jim).
+X = pat.
+?- grandparent(X, ann).
+X = pam ;
+X = tom.
 
-        printf("Parent Process Finished\n");
-    }
-    else
-    {
-        printf("Fork Failed\n");
-    }
 
-    return 0;
-}
+#CONCATENATION
+conc([],L2,L2).
+conc([X|L],L2,[X|L3]) :-
+    conc(L,L2,L3).
 
-KERNEL INFO
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/utsname.h>
+?- conc([1,2,3], [4,5], R).
+R = [1, 2, 3, 4, 5].
 
-int main()
-{
-    struct utsname info;
 
-    uname(&info);
+#REVERSE
+reverse([],[]).
+reverse([X|L],R) :-
+    reverse(L,RL),
+    append(RL,[X],R).
 
-    printf("Linux Kernel Information\n");
-    printf("Kernel Name: %s\n", info.sysname);
-    printf("Kernel Version: %s\n", info.release);
-    printf("CPU Type: %s\n", info.machine);
+?- reverse([a,b,c,d], R).
+R = [d, c, b, a].
 
-    printf("\nCPU Information:\n");
-    system("lscpu | grep -E 'Architecture|CPU\\(s\\):|Vendor ID|Model name|Core\\(s\\) per socket|Thread\\(s\\) per core'");
 
-    return 0;
-}
+#SUM of two numbers
+sum(X, Y, S) :-
+    S is X + Y.
 
-MEMORY
-#include <stdio.h>
-#include <stdlib.h>
+?- add(3, 4, S).
+S = 7.
 
-int main()
-{
-    printf("Memory Information:\n\n");
-    system("free -h");
 
-    return 0;
-}
-
-COPY FILES
-#include <stdio.h>
-#include <fcntl.h>
-#include <unistd.h>
-
-int main()
-{
-    int src, dest;
-    char buffer[1024];
-    int n;
+#MAX OF TWO NUM
+max(X,Y,X) :-
+    X > Y.
+max(X,Y,Y) :-
+    Y > X.
+min(A,B,A) :-
+    A < B.
+min(A,B,B) :-
+    B < A.
 
-    src = open("source.txt", O_RDONLY);
-    dest = open("destination.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+?- max(7, 2, M).
+M = 7
 
-    if (src < 0 || dest < 0)
-    {
-        perror("File error");
-        return 1;
-    }
-
-    while ((n = read(src, buffer, sizeof(buffer))) > 0)
-        write(dest, buffer, n);
+#FACTORIAL
+fact(0, 1).
 
-    close(src);
-    close(dest);
+fact(N, F) :-
+    N > 0,
+    N1 is N - 1,
+    fact(N1, F1),
+    F is N * F1.
 
-    printf("File copied successfully.\n");
-
-    return 0;
-}
+?- fact(0, F).
+F = 1.
 
 
-FCFS
-#include <stdio.h>
+#FIBONACCI
+% fibo(N, F) : F is the Nth term of the Fibonacci series
+% base case : the 0th term of the series is 0
+fibo(0, 0).
+% base case : the 1st term of the series is 1
+fibo(1, 1).
+% recursive case : every term is the sum of the previous two
+fibo(N, F) :-
 
-int main()
-{
-    int n, bt[20], wt[20], tat[20];
-    float avg_wt = 0, avg_tat = 0;
+    N > 1,
 
-    printf("Enter number of processes: ");
-    scanf("%d", &n);
+    N1 is N - 1,M
 
-    for (int i = 0; i < n; i++)
-    {
-        printf("Enter burst time of P%d: ", i + 1);
-        scanf("%d", &bt[i]);
-    }
-
-    wt[0] = 0;
+?- fib(0, T).
+T = 0.
 
-    for (int i = 1; i < n; i++)
-        wt[i] = wt[i - 1] + bt[i - 1];
-
-    for (int i = 0; i < n; i++)
-    {
-        tat[i] = wt[i] + bt[i];
-        avg_wt += wt[i];
-        avg_tat += tat[i];
-    }
-
-    printf("\nProcess\tBT\tWT\tTAT\n");
-
-    for (int i = 0; i < n; i++)
-        printf("P%d\t%d\t%d\t%d\n", i + 1, bt[i], wt[i], tat[i]);
-
-    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
-    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
-
-    return 0;
-}
-
-SJF
-#include <stdio.h>
-
-int main()
-{
-    int n, bt[20], wt[20], tat[20], p[20], temp;
-    float avg_wt = 0, avg_tat = 0;
-
-    printf("Enter number of processes: ");
-    scanf("%d", &n);
-
-    for (int i = 0; i < n; i++)
-    {
-        p[i] = i + 1;
-        printf("Enter burst time of P%d: ", p[i]);
-        scanf("%d", &bt[i]);
-    }
-
-    // Sort processes by burst time
-    for (int i = 0; i < n - 1; i++)
-    {
-        for (int j = i + 1; j < n; j++)
-        {
-            if (bt[i] > bt[j])
-            {
-                temp = bt[i];
-                bt[i] = bt[j];
-                bt[j] = temp;
-
-                temp = p[i];
-                p[i] = p[j];
-                p[j] = temp;
-            }
-        }
-    }
-
-    wt[0] = 0;
-
-    for (int i = 1; i < n; i++)
-        wt[i] = wt[i - 1] + bt[i - 1];
-
-    for (int i = 0; i < n; i++)
-    {
-        tat[i] = wt[i] + bt[i];
-        avg_wt += wt[i];
-        avg_tat += tat[i];
-    }
-
-    printf("\nProcess\tBT\tWT\tTAT\n");
 
-    for (int i = 0; i < n; i++)
-        printf("P%d\t%d\t%d\t%d\n", p[i], bt[i], wt[i], tat[i]);
+##POWER
+power(_, 0, 1).
 
-    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
-    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
-
-    return 0;
-}
+power(Num, Pow, Ans) :-
 
-PREMPTIVE PRIORTY
-#include <stdio.h>
+    Pow > 0,
 
-int main()
-{
-    int n, bt[20], p[20], pr[20], wt[20], tat[20], temp;
-    float avg_wt = 0, avg_tat = 0;
+    P is Pow - 1,
 
-    printf("Enter number of processes: ");
-    scanf("%d", &n);
+    power(Num, P, A),
 
-    for (int i = 0; i < n; i++)
-    {
-        p[i] = i + 1;
-        printf("Enter burst time and priority of P%d: ", p[i]);
-        scanf("%d%d", &bt[i], &pr[i]);
-    }
+    Ans is Num * A.
 
-    // Sort according to priority (lower number = higher priority)
-    for (int i = 0; i < n - 1; i++)
-    {
-        for (int j = i + 1; j < n; j++)
-        {
-            if (pr[i] > pr[j])
-            {
-                temp = pr[i]; pr[i] = pr[j]; pr[j] = temp;
-                temp = bt[i]; bt[i] = bt[j]; bt[j] = temp;
-                temp = p[i];  p[i] = p[j];  p[j] = temp;
-            }
-        }
-    }
-
-    wt[0] = 0;
-
-    for (int i = 1; i < n; i++)
-        wt[i] = wt[i - 1] + bt[i - 1];
-
-    for (int i = 0; i < n; i++)
-    {
-        tat[i] = wt[i] + bt[i];
-        avg_wt += wt[i];
-        avg_tat += tat[i];
-    }
-
-    printf("\nProcess\tBT\tPriority\tWT\tTAT\n");
-
-    for (int i = 0; i < n; i++)
-        printf("P%d\t%d\t%d\t\t%d\t%d\n",
-               p[i], bt[i], pr[i], wt[i], tat[i]);
-
-    printf("\nAverage Waiting Time: %.2f", avg_wt / n);
-    printf("\nAverage Turnaround Time: %.2f\n", avg_tat / n);
-
-    return 0;
-}
-
-PTHREADS
-#include <stdio.h>
-#include <pthread.h>
-
-int n, sum = 0, a[100];
-
-void *calculate_sum(void *arg)
-{
-    for (int i = 0; i < n; i++)
-        sum += a[i];
-
-    pthread_exit(NULL);
-}
-
-int main()
-{
-    pthread_t thread;
-
-    printf("Enter number of elements: ");
-    scanf("%d", &n);
-
-    printf("Enter %d numbers:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &a[i]);
-
-    pthread_create(&thread, NULL, calculate_sum, NULL);
-    pthread_join(thread, NULL);
-
-    printf("Sum = %d\n", sum);
-
-    return 0;
-}
-
-BEST FIT, FIRST FIT
-#include <stdio.h>
-
-int main()
-{
-    int nb, np, block[20], process[20];
-    int b1[20], b2[20], b3[20];
-    int alloc[20];
-
-    printf("Enter number of memory blocks: ");
-    scanf("%d", &nb);
-
-    printf("Enter block sizes:\n");
-    for (int i = 0; i < nb; i++)
-        scanf("%d", &block[i]);
-
-    printf("Enter number of processes: ");
-    scanf("%d", &np);
-
-    printf("Enter process sizes:\n");
-    for (int i = 0; i < np; i++)
-        scanf("%d", &process[i]);
-
-    for (int i = 0; i < nb; i++)
-        b1[i] = b2[i] = b3[i] = block[i];
-
-    // First Fit
-    for (int i = 0; i < np; i++)
-    {
-        alloc[i] = -1;
-        for (int j = 0; j < nb; j++)
-        {
-            if (b1[j] >= process[i])
-            {
-                alloc[i] = j;
-                b1[j] -= process[i];
-                break;
-            }
-        }
-        printf("First Fit P%d: Block %d\n", i + 1,
-               alloc[i] == -1 ? 0 : alloc[i] + 1);
-    }
-
-    // Best Fit
-    printf("\nBest Fit:\n");
-    for (int i = 0; i < np; i++)
-    {
-        int best = -1;
-        for (int j = 0; j < nb; j++)
-            if (b2[j] >= process[i] &&
-                (best == -1 || b2[j] < b2[best]))
-                best = j;
-
-        if (best != -1)
-        {
-            b2[best] -= process[i];
-            printf("P%d: Block %d\n", i + 1, best + 1);
-        }
-        else
-            printf("P%d: Not Allocated\n", i + 1);
-    }
-
-    // Worst Fit
-    printf("\nWorst Fit:\n");
-    for (int i = 0; i < np; i++)
-    {
-        int worst = -1;
-        for (int j = 0; j < nb; j++)
-            if (b3[j] >= process[i] &&
-                (worst == -1 || b3[j] > b3[worst]))
-                worst = j;
-
-        if (worst != -1)
-        {
-            b3[worst] -= process[i];
-            printf("P%d: Block %d\n", i + 1, worst + 1);
-        }
-        else
-            printf("P%d: Not Allocated\n", i + 1);
-    }
-
-    return 0;
-}
+?- power(2, 10, A).
+A = 1024
+
+
+#MULTIPLY
+multi(N1,N2,R) :-
+    R is N1*N2.
+
+?- multi(6, 4, R).
+R = 24.
+
+
+#MEMBERSHIP
+mem(X, [X|L]).
+
+mem(X, [Y|L]) :-     
+	mem(X,L). 
+
+?- memb(3, [1,2,3,4]).
+true.
+
+
+#SUM OF LIST
+sum_list([], 0).
+
+sum_list([X|L], S) :-
+    sum_list(L, S1),
+    S is X + S1.
+
+?- sumlist([1,2,3,4], S).
+S = 10.
+
+
+#EVEN ODD LENGTH
+evenlength([]).
+
+evenlength([_,_|T]) :-
+    evenlength(T).
+
+oddlength([_]).
+
+oddlength([_,_|T]) :-
+    oddlength(T).
+
+?- evenlength([a,b,c,d]).
+true.
+?- oddlength([a,b,c]).
+true.
+
+
+#MAX IN A LIST
+maxlist([X], X).
+
+maxlist([X|T], M) :-
+    maxlist(T, M1),
+    max(X, M1, M).
+
+?- maxlist([3,7,2,9,4], M).
+M = 9.
+
+
+#INSERTION AT Nth
+insert(I, 1, L, [I|L]) :- 
+    !.
+insert(I, N, [H|T], [H|R]) :- 
+    N > 1,
+    N1 is N - 1,
+    insert(I, N1, T, R)
+
+?- insert(x, 3, [a,b,c,d], R).
+R = [a, b, x, c, d].
+
+
+#DELETION AT Nth
+delete(1,[_|T],T).
+delete(N,[X|T],[X|R]) :-
+    N > 1,
+    N1 is N - 1,
+    delete(N1,T,R).
+
+?- delete(2, [a,b,c,d], R).
+R = [a, c, d].
